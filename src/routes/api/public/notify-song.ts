@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getDatabase, ref, get, set } from "firebase/database";
 import { getApp, getApps, initializeApp } from "firebase/app";
+import { resolveSongMetadata } from "@/lib/song-metadata.server";
 
-const NOW_PLAYING_URL = "https://mipanel.stream/inc/widgets-api-en-vivo.php?porta=6816";
+const NOW_PLAYING_URL =
+  "https://cloudstream2038.conectarhosting.com/api/nowplaying/puro_llano_radio13260";
 
 function getServerDb() {
   const firebaseConfig = {
@@ -49,12 +51,28 @@ export const Route = createFileRoute("/api/public/notify-song")({
         }
 
         let raw = "";
+        let songData: {
+          artist?: string | null;
+          title?: string | null;
+          text?: string | null;
+          album?: string | null;
+          isrc?: string | null;
+          art?: string | null;
+        } = {};
         try {
           const res = await fetch(NOW_PLAYING_URL, { cache: "no-store" });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = (await res.json()) as { text?: string };
-          raw = (data?.text ?? "").toString().replace(/\s+/g, " ").trim();
-          if (/^sello/i.test(raw)) return Response.json({ ok: true, skipped: "jingle" });
+          const data = (await res.json()) as {
+            now_playing?: { song?: typeof songData };
+          };
+          songData = data?.now_playing?.song ?? {};
+          raw = (songData.text || `${songData.artist ?? ""} - ${songData.title ?? ""}`)
+            .toString()
+            .replace(/\s+/g, " ")
+            .trim();
+          if (/^(sello|cu[ñn]a|id\b|promo|jingle)/i.test(raw)) {
+            return Response.json({ ok: true, skipped: "jingle" });
+          }
         } catch (err) {
           console.error("[notify-song] metadata error:", err);
           return Response.json({ ok: false, reason: "metadata_unavailable" }, { status: 200 });
@@ -75,16 +93,21 @@ export const Route = createFileRoute("/api/public/notify-song")({
           return Response.json({ ok: true, skipped: "cooldown" });
         }
 
-        const parts = raw.split(/\s+[-–—]\s+/);
-        const title = parts[0]?.trim() || raw;
-        const artist = parts.slice(1).join(" - ").trim();
+        const resolved = await resolveSongMetadata({
+          artist: songData.artist,
+          title: songData.title,
+          text: songData.text,
+          album: songData.album,
+          isrc: songData.isrc,
+          stationArt: songData.art,
+        });
 
         const { sendPushToAll } = await import("@/lib/push.server");
         const result = await sendPushToAll({
           title: "🎵 Sonando ahora en Puro Llano Radio",
-          body: artist ? `${title} — ${artist}` : title,
+          body: resolved.artist ? `${resolved.title} — ${resolved.artist}` : resolved.title,
           path: "/?play=1",
-          image: "https://purollanoradio.lovable.app/hero-portada.jpg",
+          image: resolved.artwork || "https://purollanoradio.lovable.app/hero-portada.jpg",
         });
 
         // Actualizar estado en RTDB

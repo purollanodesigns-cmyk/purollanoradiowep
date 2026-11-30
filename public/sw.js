@@ -60,7 +60,9 @@ self.addEventListener("fetch", (event) => {
 
   // 1. Exclude live audio streaming and external widgets/APIs
   if (
+    url.hostname.includes("conectarhosting.com") ||
     url.hostname.includes("mipanel.stream") ||
+    url.pathname.startsWith("/api/") ||
     url.pathname.includes("stream") ||
     event.request.url.includes(".mp3") ||
     event.request.destination === "audio" ||

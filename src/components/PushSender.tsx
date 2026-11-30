@@ -109,28 +109,26 @@ export function PushSender() {
         at: Date.now(),
       });
 
-      // 4. Intentar envío vía backend en segundo plano
-      try {
-        const token = await getIdToken();
-        await sendAnnouncement({
-          data: {
-            title: directTitle,
-            body: directBody,
-            path: directPath,
-            image: directImage || undefined,
-          },
-          headers: { Authorization: `Bearer ${token}` },
-        });
-      } catch {
-        /* Se procesó exitosamente vía Realtime Database */
-      }
-
+      // ✅ Éxito — mostrar confirmación inmediatamente después de las 3 escrituras RTDB
       setFeedbackMsg(
         true,
         `✅ Notificación de la canción "${songTitle}" emitida con éxito a ${subs !== null ? `${subs} dispositivo(s)` : "todos los dispositivos"}`,
       );
-      await loadHistory();
-      await loadSubs();
+
+      // 4. Intentar envío vía backend en segundo plano (fire-and-forget)
+      sendAnnouncement({
+        data: {
+          title: directTitle,
+          body: directBody,
+          path: directPath,
+          image: directImage || undefined,
+        },
+        headers: { Authorization: `Bearer ${await getIdToken().catch(() => "")}` },
+      }).catch(() => {/* Se procesó exitosamente vía Realtime Database */});
+
+      // Recargar datos sin bloquear ni sobreescribir el feedback
+      loadHistory().catch(() => {});
+      loadSubs().catch(() => {});
     } catch (err) {
       setFeedbackMsg(false, err instanceof Error ? err.message : "Error al enviar la canción");
     } finally {
@@ -225,22 +223,7 @@ export function PushSender() {
         at: Date.now(),
       });
 
-      // 4. Intentar envío vía backend en segundo plano
-      try {
-        const token = await getIdToken();
-        await sendAnnouncement({
-          data: {
-            title: finalTitle,
-            body: finalBody,
-            path: finalPath,
-            image: finalImage || undefined,
-          },
-          headers: { Authorization: `Bearer ${token}` },
-        });
-      } catch {
-        /* Se procesó exitosamente vía Realtime Database */
-      }
-
+      // ✅ Éxito — mostrar confirmación inmediatamente después de las 3 escrituras RTDB
       setFeedbackMsg(
         true,
         `✅ Notificación enviada con éxito a ${subs !== null ? `${subs} dispositivo(s)` : "todos los dispositivos"}`,
@@ -248,8 +231,21 @@ export function PushSender() {
       setBody("");
       setImage("");
       setPath("/");
-      await loadHistory();
-      await loadSubs();
+
+      // 4. Intentar envío vía backend en segundo plano (fire-and-forget)
+      sendAnnouncement({
+        data: {
+          title: finalTitle,
+          body: finalBody,
+          path: finalPath,
+          image: finalImage || undefined,
+        },
+        headers: { Authorization: `Bearer ${await getIdToken().catch(() => "")}` },
+      }).catch(() => {/* Se procesó exitosamente vía Realtime Database */});
+
+      // Recargar datos sin bloquear ni sobreescribir el feedback
+      loadHistory().catch(() => {});
+      loadSubs().catch(() => {});
     } catch (err) {
       setFeedbackMsg(false, err instanceof Error ? err.message : "Error al enviar");
     } finally {

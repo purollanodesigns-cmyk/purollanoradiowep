@@ -72,7 +72,7 @@ export function FloatingPlayer() {
     navigator.mediaSession.metadata = new MediaMetadata({
       title: meta.title,
       artist: meta.artist || "Puro Llano Radio",
-      album: "En vivo · 24/7",
+      album: meta.album || "En vivo · 24/7",
       artwork: [
         { src: meta.artwork || logo.url, sizes: "512x512", type: meta.artwork ? "image/jpeg" : "image/png" },
       ],
@@ -80,7 +80,7 @@ export function FloatingPlayer() {
     navigator.mediaSession.setActionHandler("play", () => toggle());
     navigator.mediaSession.setActionHandler("pause", () => toggle());
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [meta.title, meta.artist]);
+  }, [meta.title, meta.artist, meta.album, meta.artwork]);
 
   // Listen to global "play" trigger from CTAs
   useEffect(() => {

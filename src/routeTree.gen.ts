@@ -19,6 +19,7 @@ import { Route as PoliticaPrivacidadRouteImport } from './routes/politica-privac
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as ApiPublicNotifySongRouteImport } from './routes/api/public/notify-song'
+import { Route as ApiPublicSongMetadataRouteImport } from './routes/api/public/song-metadata'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -69,6 +70,11 @@ const ApiPublicNotifySongRoute = ApiPublicNotifySongRouteImport.update({
   path: '/api/public/notify-song',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSongMetadataRoute = ApiPublicSongMetadataRouteImport.update({
+  id: '/api/public/song-metadata',
+  path: '/api/public/song-metadata',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -80,6 +86,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/api/public/notify-song': typeof ApiPublicNotifySongRoute
+  '/api/public/song-metadata': typeof ApiPublicSongMetadataRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -91,6 +98,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/api/public/notify-song': typeof ApiPublicNotifySongRoute
+  '/api/public/song-metadata': typeof ApiPublicSongMetadataRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -104,6 +112,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/api/public/notify-song': typeof ApiPublicNotifySongRoute
+  '/api/public/song-metadata': typeof ApiPublicSongMetadataRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -117,6 +126,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/admin'
     | '/api/public/notify-song'
+    | '/api/public/song-metadata'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -128,6 +138,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/admin'
     | '/api/public/notify-song'
+    | '/api/public/song-metadata'
   id:
     | '__root__'
     | '/'
@@ -140,6 +151,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/_authenticated/admin'
     | '/api/public/notify-song'
+    | '/api/public/song-metadata'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -152,6 +164,7 @@ export interface RootRouteChildren {
   PoliticaPrivacidadRoute: typeof PoliticaPrivacidadRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiPublicNotifySongRoute: typeof ApiPublicNotifySongRoute
+  ApiPublicSongMetadataRoute: typeof ApiPublicSongMetadataRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -226,6 +239,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicNotifySongRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/song-metadata': {
+      id: '/api/public/song-metadata'
+      path: '/api/public/song-metadata'
+      fullPath: '/api/public/song-metadata'
+      preLoaderRoute: typeof ApiPublicSongMetadataRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -250,6 +270,7 @@ const rootRouteChildren: RootRouteChildren = {
   PoliticaPrivacidadRoute: PoliticaPrivacidadRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiPublicNotifySongRoute: ApiPublicNotifySongRoute,
+  ApiPublicSongMetadataRoute: ApiPublicSongMetadataRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
