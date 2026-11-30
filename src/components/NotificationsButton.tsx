@@ -324,7 +324,7 @@ export function NotificationsButton() {
         <aside
           role="region"
           aria-label="Aviso de notificaciones"
-          className="fixed bottom-42 right-4 z-40 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-[var(--oro)]/40 bg-[var(--crema)] p-4 shadow-[0_14px_40px_-10px_rgba(0,0,0,0.3)] transition-all animate-in fade-in slide-in-from-bottom-2 duration-300 sm:bottom-46 sm:right-6"
+          className="fixed bottom-56 right-4 z-40 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-[var(--oro)]/40 bg-[var(--crema)] p-4 shadow-[0_14px_40px_-10px_rgba(0,0,0,0.3)] transition-all animate-in fade-in slide-in-from-bottom-2 duration-300 sm:bottom-60 sm:right-6"
         >
           {/* Triángulo indicador apuntando hacia la campanita */}
           <div
@@ -397,7 +397,7 @@ export function NotificationsButton() {
         }}
         aria-label={`Notificaciones${unread ? ` (${unread} sin leer)` : ""}`}
         aria-expanded={open}
-        className="fixed bottom-28 right-4 z-40 flex h-12 w-12 items-center justify-center rounded-full border border-[var(--oro)]/40 bg-[var(--sabana)] text-[var(--crema)] shadow-lg transition hover:scale-105 hover:bg-[var(--oro)] hover:text-[var(--carbon)] sm:bottom-32 sm:right-6"
+        className="fixed bottom-40 right-4 z-40 flex h-12 w-12 items-center justify-center rounded-full border border-[var(--oro)]/40 bg-[var(--sabana)] text-[var(--crema)] shadow-lg transition hover:scale-105 hover:bg-[var(--oro)] hover:text-[var(--carbon)] sm:bottom-44 sm:right-6"
       >
         <Bell className="h-5 w-5" />
         {unread > 0 && (

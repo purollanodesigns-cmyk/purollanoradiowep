@@ -16,6 +16,7 @@ import { FloatingPlayer } from "@/components/FloatingPlayer";
 import { Footer } from "@/components/Footer";
 import { InteractiveBackground } from "@/components/InteractiveBackground";
 import { NotificationsButton } from "@/components/NotificationsButton";
+import { CommentsFloatingButton } from "@/components/CommentsFloatingButton";
 
 
 function NotFoundComponent() {
@@ -163,6 +164,7 @@ function RootComponent() {
       <Footer />
       <FloatingPlayer />
       <NotificationsButton />
+      <CommentsFloatingButton />
     </QueryClientProvider>
   );
 }

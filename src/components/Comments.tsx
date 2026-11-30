@@ -71,7 +71,7 @@ const ERROR_MAP: Record<string, string> = {
   spam_detected: "Tu comentario fue marcado como spam.",
 };
 
-export function Comments() {
+export function Comments({ compact = false }: { compact?: boolean } = {}) {
   const [comments, setComments] = useState<Comment[]>([]);
   const [liked, setLiked] = useState<Set<string>>(() => new Set());
   const [reported, setReported] = useState<Set<string>>(() => new Set());
@@ -221,6 +221,173 @@ export function Comments() {
 
   const canPost = name.trim().length >= 2 && message.trim().length >= 3 && !submitting;
 
+  const formContent = (
+    <form
+      onSubmit={submit}
+      aria-label="Formulario de comentarios"
+      className={
+        compact
+          ? "overflow-hidden rounded-2xl border border-[var(--sabana)]/15 bg-white shadow-sm"
+          : "mt-10 overflow-hidden rounded-3xl border-2 border-[var(--sabana)]/15 bg-white shadow-[0_20px_60px_-30px_rgba(114,76,33,0.35)]"
+      }
+    >
+      {/* Honeypot — hidden from real users and screen readers */}
+      <div aria-hidden="true" style={{ position: "absolute", left: "-9999px", opacity: 0 }}>
+        <label>
+          Deja este campo vacío
+          <input
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            value={honeypot}
+            onChange={(e) => setHoneypot(e.target.value)}
+          />
+        </label>
+      </div>
+
+      <div className={compact ? "grid gap-2.5 p-3.5" : "grid gap-3 p-5 sm:grid-cols-3 sm:p-6"}>
+        <label className={compact ? "" : "sm:col-span-1"}>
+          <span className="sr-only">Tu nombre</span>
+          <input
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Tu nombre"
+            maxLength={40}
+            required
+            aria-required="true"
+            className="w-full rounded-xl border border-[var(--sabana)]/15 bg-[var(--crema)]/60 px-3.5 py-2.5 font-body text-sm outline-none transition focus:border-[var(--oro)] focus:bg-white focus:ring-2 focus:ring-[var(--oro)]/30"
+          />
+        </label>
+        <label className={compact ? "" : "sm:col-span-2"}>
+          <span className="sr-only">Mensaje</span>
+          <textarea
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            placeholder="Escribe tu mensaje…"
+            rows={2}
+            maxLength={500}
+            required
+            aria-required="true"
+            aria-describedby={compact ? undefined : "comment-help"}
+            className="w-full min-h-[52px] resize-y rounded-xl border border-[var(--sabana)]/15 bg-[var(--crema)]/60 px-3.5 py-2.5 font-body text-sm outline-none transition focus:border-[var(--oro)] focus:bg-white focus:ring-2 focus:ring-[var(--oro)]/30"
+          />
+        </label>
+      </div>
+      <div
+        className={`flex flex-col items-start justify-between gap-2 border-t border-[var(--sabana)]/10 bg-[var(--crema)]/50 sm:flex-row sm:items-center ${
+          compact ? "px-3.5 py-2.5" : "gap-3 px-5 py-3 sm:px-6"
+        }`}
+      >
+        <div id={compact ? undefined : "comment-help"} className="text-[11px] text-[var(--muted-foreground)]" aria-live="polite">
+          {error ? (
+            <span className="inline-flex items-center gap-1 text-red-600">
+              <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
+              {error}
+            </span>
+          ) : (
+            <span>{message.length}/500 · moderación automática</span>
+          )}
+        </div>
+        <button
+          type="submit"
+          disabled={!canPost}
+          className="btn-shimmer inline-flex items-center gap-2 rounded-full bg-[var(--sabana)] px-5 py-2 font-display text-xs uppercase tracking-[0.2em] text-[var(--crema)] transition hover:scale-105 hover:bg-[var(--carbon)] hover:shadow-[0_15px_35px_-10px_rgba(0,0,0,0.4)] disabled:pointer-events-none disabled:opacity-50"
+        >
+          {submitting ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <Send className="h-3.5 w-3.5" aria-hidden="true" />}
+          {submitting ? "Enviando…" : "Publicar"}
+        </button>
+      </div>
+    </form>
+  );
+
+  const listContent = (
+    <div ref={listRef} className={compact ? "mt-4 space-y-2.5" : "mt-10 space-y-4"} aria-live="polite" aria-busy={loading}>
+      {loading ? (
+        <div className="rounded-2xl border border-[var(--sabana)]/15 bg-white/70 p-8 text-center">
+          <Loader2 className="mx-auto h-6 w-6 animate-spin text-[var(--terracota)]" aria-hidden="true" />
+          <p className="mt-2 text-sm text-[var(--muted-foreground)]">Cargando comentarios…</p>
+        </div>
+      ) : comments.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-[var(--sabana)]/20 bg-white/60 p-8 text-center">
+          <div className="font-display text-base text-[var(--sabana)]">Sé el primero en dejar un saludo</div>
+          <p className="mt-1 text-xs text-[var(--muted-foreground)]">Tu mensaje aparecerá aquí para que otros llaneros lo lean.</p>
+        </div>
+      ) : (
+        comments.map((c) => {
+          const isLiked = liked.has(c.id);
+          const isReported = reported.has(c.id);
+          return (
+            <article
+              key={c.id}
+              className={`group flex gap-3 rounded-2xl border border-[var(--sabana)]/12 bg-white transition hover:border-[var(--oro)]/50 ${
+                compact ? "p-3" : "gap-4 p-4 hover:-translate-y-0.5 hover:shadow-[0_15px_40px_-20px_rgba(114,76,33,0.35)] sm:p-5"
+              }`}
+            >
+              <div
+                aria-hidden="true"
+                className={`flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[var(--oro)] via-[var(--terracota)] to-[var(--sabana)] font-display text-[var(--crema)] shadow-inner ${
+                  compact ? "h-9 w-9 text-sm" : "h-11 w-11 text-lg"
+                }`}
+              >
+                {c.name.charAt(0).toUpperCase()}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <div className={`font-display text-[var(--sabana)] ${compact ? "text-sm" : "text-base"}`}>{c.name}</div>
+                  <time
+                    dateTime={c.created_at}
+                    className="text-[10px] uppercase tracking-widest text-[var(--muted-foreground)]"
+                  >
+                    {timeAgo(c.created_at)}
+                  </time>
+                </div>
+                <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-[var(--foreground)]">
+                  {c.message}
+                </p>
+                <div className="mt-2.5 flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => toggleLike(c.id)}
+                    aria-pressed={isLiked}
+                    aria-label={`Me gusta (${c.likes})`}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--oro)] ${
+                      isLiked
+                        ? "bg-[var(--terracota)]/15 text-[var(--terracota)]"
+                        : "bg-[var(--crema)] text-[var(--muted-foreground)] hover:bg-[var(--terracota)]/10 hover:text-[var(--terracota)]"
+                    }`}
+                  >
+                    <Heart className={`h-3.5 w-3.5 ${isLiked ? "fill-current" : ""}`} aria-hidden="true" />
+                    {c.likes}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => report(c.id)}
+                    disabled={isReported}
+                    aria-label={isReported ? "Comentario ya reportado" : "Reportar comentario"}
+                    className="ml-auto inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs text-[var(--muted-foreground)] transition hover:bg-red-50 hover:text-red-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400 disabled:opacity-40"
+                  >
+                    <Flag className="h-3.5 w-3.5" aria-hidden="true" />
+                    {isReported ? "Reportado" : "Reportar"}
+                  </button>
+                </div>
+              </div>
+            </article>
+          );
+        })
+      )}
+    </div>
+  );
+
+  if (compact) {
+    return (
+      <div>
+        {formContent}
+        {listContent}
+      </div>
+    );
+  }
+
   return (
     <section
       id="comentarios"
@@ -249,147 +416,8 @@ export function Comments() {
           </p>
         </div>
 
-        <form
-          onSubmit={submit}
-          aria-label="Formulario de comentarios"
-          className="mt-10 overflow-hidden rounded-3xl border-2 border-[var(--sabana)]/15 bg-white shadow-[0_20px_60px_-30px_rgba(114,76,33,0.35)]"
-        >
-          {/* Honeypot — hidden from real users and screen readers */}
-          <div aria-hidden="true" style={{ position: "absolute", left: "-9999px", opacity: 0 }}>
-            <label>
-              Deja este campo vacío
-              <input
-                type="text"
-                tabIndex={-1}
-                autoComplete="off"
-                value={honeypot}
-                onChange={(e) => setHoneypot(e.target.value)}
-              />
-            </label>
-          </div>
-
-          <div className="grid gap-3 p-5 sm:grid-cols-3 sm:p-6">
-            <label className="sm:col-span-1">
-              <span className="sr-only">Tu nombre</span>
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Tu nombre"
-                maxLength={40}
-                required
-                aria-required="true"
-                className="w-full rounded-xl border border-[var(--sabana)]/15 bg-[var(--crema)]/60 px-4 py-3 font-body text-sm outline-none transition focus:border-[var(--oro)] focus:bg-white focus:ring-2 focus:ring-[var(--oro)]/30"
-              />
-            </label>
-            <label className="sm:col-span-2">
-              <span className="sr-only">Mensaje</span>
-              <textarea
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                placeholder="Escribe tu mensaje…"
-                rows={2}
-                maxLength={500}
-                required
-                aria-required="true"
-                aria-describedby="comment-help"
-                className="w-full min-h-[52px] resize-y rounded-xl border border-[var(--sabana)]/15 bg-[var(--crema)]/60 px-4 py-3 font-body text-sm outline-none transition focus:border-[var(--oro)] focus:bg-white focus:ring-2 focus:ring-[var(--oro)]/30"
-              />
-            </label>
-          </div>
-          <div className="flex flex-col items-start justify-between gap-3 border-t border-[var(--sabana)]/10 bg-[var(--crema)]/50 px-5 py-3 sm:flex-row sm:items-center sm:px-6">
-            <div id="comment-help" className="text-xs text-[var(--muted-foreground)]" aria-live="polite">
-              {error ? (
-                <span className="inline-flex items-center gap-1 text-red-600">
-                  <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                  {error}
-                </span>
-              ) : (
-                <span>{message.length}/500 · moderación automática + antispam</span>
-              )}
-            </div>
-            <button
-              type="submit"
-              disabled={!canPost}
-              className="btn-shimmer inline-flex items-center gap-2 rounded-full bg-[var(--sabana)] px-6 py-2.5 font-display text-xs uppercase tracking-[0.25em] text-[var(--crema)] transition hover:scale-105 hover:bg-[var(--carbon)] hover:shadow-[0_15px_35px_-10px_rgba(0,0,0,0.4)] disabled:pointer-events-none disabled:opacity-50"
-            >
-              {submitting ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <Send className="h-3.5 w-3.5" aria-hidden="true" />}
-              {submitting ? "Enviando…" : "Publicar"}
-            </button>
-          </div>
-        </form>
-
-        <div ref={listRef} className="mt-10 space-y-4" aria-live="polite" aria-busy={loading}>
-          {loading ? (
-            <div className="rounded-2xl border border-[var(--sabana)]/15 bg-white/70 p-10 text-center">
-              <Loader2 className="mx-auto h-6 w-6 animate-spin text-[var(--terracota)]" aria-hidden="true" />
-              <p className="mt-2 text-sm text-[var(--muted-foreground)]">Cargando comentarios…</p>
-            </div>
-          ) : comments.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[var(--sabana)]/20 bg-white/60 p-10 text-center">
-              <div className="font-display text-lg text-[var(--sabana)]">Sé el primero en dejar un saludo</div>
-              <p className="mt-1 text-sm text-[var(--muted-foreground)]">Tu mensaje aparecerá aquí para que otros llaneros lo lean.</p>
-            </div>
-          ) : (
-            comments.map((c) => {
-              const isLiked = liked.has(c.id);
-              const isReported = reported.has(c.id);
-              return (
-                <article
-                  key={c.id}
-                  className="group flex gap-4 rounded-2xl border border-[var(--sabana)]/12 bg-white p-4 transition hover:-translate-y-0.5 hover:border-[var(--oro)]/50 hover:shadow-[0_15px_40px_-20px_rgba(114,76,33,0.35)] sm:p-5"
-                >
-                  <div
-                    aria-hidden="true"
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[var(--oro)] via-[var(--terracota)] to-[var(--sabana)] font-display text-lg text-[var(--crema)] shadow-inner"
-                  >
-                    {c.name.charAt(0).toUpperCase()}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <div className="font-display text-base text-[var(--sabana)]">{c.name}</div>
-                      <time
-                        dateTime={c.created_at}
-                        className="text-[11px] uppercase tracking-widest text-[var(--muted-foreground)]"
-                      >
-                        {timeAgo(c.created_at)}
-                      </time>
-                    </div>
-                    <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-[var(--foreground)]">
-                      {c.message}
-                    </p>
-                    <div className="mt-3 flex items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => toggleLike(c.id)}
-                        aria-pressed={isLiked}
-                        aria-label={`Me gusta (${c.likes})`}
-                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--oro)] ${
-                          isLiked
-                            ? "bg-[var(--terracota)]/15 text-[var(--terracota)]"
-                            : "bg-[var(--crema)] text-[var(--muted-foreground)] hover:bg-[var(--terracota)]/10 hover:text-[var(--terracota)]"
-                        }`}
-                      >
-                        <Heart className={`h-3.5 w-3.5 ${isLiked ? "fill-current" : ""}`} aria-hidden="true" />
-                        {c.likes}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => report(c.id)}
-                        disabled={isReported}
-                        aria-label={isReported ? "Comentario ya reportado" : "Reportar comentario"}
-                        className="ml-auto inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs text-[var(--muted-foreground)] transition hover:bg-red-50 hover:text-red-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400 disabled:opacity-40"
-                      >
-                        <Flag className="h-3.5 w-3.5" aria-hidden="true" />
-                        {isReported ? "Reportado" : "Reportar"}
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              );
-            })
-          )}
-        </div>
+        {formContent}
+        {listContent}
       </div>
     </section>
   );
