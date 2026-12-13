@@ -129,7 +129,7 @@ export async function enablePush(): Promise<PushResult> {
             { action: "listen", title: "▶ Escuchar en vivo" },
             { action: "open", title: "Abrir radio" },
           ],
-        });
+        } as NotificationOptions);
       } catch {
         /* ignorar */
       }

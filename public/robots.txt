@@ -3,5 +3,6 @@ Allow: /
 Disallow: /moderacion
 Disallow: /admin
 Disallow: /auth
+Disallow: /api/
 
-Sitemap: https://purollanoradio.lovable.app/sitemap.xml
+Sitemap: https://purollanoradioweb.vercel.app/sitemap.xml

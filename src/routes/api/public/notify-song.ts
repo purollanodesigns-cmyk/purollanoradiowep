@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { getDatabase, ref, get, set } from "firebase/database";
 import { getApp, getApps, initializeApp } from "firebase/app";
 import { resolveSongMetadata } from "@/lib/song-metadata.server";
+import { SITE_URL } from "@/lib/site";
 
 const NOW_PLAYING_URL =
   "https://cloudstream2038.conectarhosting.com/api/nowplaying/puro_llano_radio13260";
@@ -107,7 +108,7 @@ export const Route = createFileRoute("/api/public/notify-song")({
           title: "🎵 Sonando ahora en Puro Llano Radio",
           body: resolved.artist ? `${resolved.title} — ${resolved.artist}` : resolved.title,
           path: "/?play=1",
-          image: resolved.artwork || "https://purollanoradio.lovable.app/hero-portada.jpg",
+          image: resolved.artwork || `${SITE_URL}/hero-portada.jpg`,
         });
 
         // Actualizar estado en RTDB

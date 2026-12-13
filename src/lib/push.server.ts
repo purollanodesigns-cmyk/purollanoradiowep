@@ -12,6 +12,7 @@ export interface PushMessage {
   body: string;
   path?: string;
   image?: string;
+  skipRtdbWrite?: boolean;
 }
 
 export interface SendResult {
@@ -44,32 +45,34 @@ export async function sendPushToAll(message: PushMessage): Promise<SendResult> {
   const db = getServerDb();
 
   // 1. Guardar en Firebase RTDB announcements (para alimentar la campanita y buzón de todos)
-  try {
-    const announcementRef = rtdbPush(ref(db, "announcements"));
-    await set(announcementRef, {
-      title: message.title,
-      body: message.body,
-      image_url: message.image || null,
-      path: message.path || "/",
-      is_published: true,
-      created_at: new Date().toISOString(),
-    });
-  } catch (err) {
-    console.error("[Push] Error registrando en announcements:", err);
-  }
+  if (!message.skipRtdbWrite) {
+    try {
+      const announcementRef = rtdbPush(ref(db, "announcements"));
+      await set(announcementRef, {
+        title: message.title,
+        body: message.body,
+        image_url: message.image || null,
+        path: message.path || "/",
+        is_published: true,
+        created_at: new Date().toISOString(),
+      });
+    } catch (err) {
+      console.error("[Push] Error registrando en announcements:", err);
+    }
 
-  // 2. Guardar en Firebase RTDB push_broadcasts (difusión instantánea a clientes conectados)
-  try {
-    const broadcastRef = rtdbPush(ref(db, "push_broadcasts"));
-    await set(broadcastRef, {
-      title: message.title,
-      body: message.body,
-      image: message.image || null,
-      path: message.path || "/",
-      created_at: Date.now(),
-    });
-  } catch (err) {
-    console.error("[Push] Error emitiendo en push_broadcasts:", err);
+    // 2. Guardar en Firebase RTDB push_broadcasts (difusión instantánea a clientes conectados)
+    try {
+      const broadcastRef = rtdbPush(ref(db, "push_broadcasts"));
+      await set(broadcastRef, {
+        title: message.title,
+        body: message.body,
+        image: message.image || null,
+        path: message.path || "/",
+        created_at: Date.now(),
+      });
+    } catch (err) {
+      console.error("[Push] Error emitiendo en push_broadcasts:", err);
+    }
   }
 
   // 2. Leer tokens activos desde Firebase RTDB (con fallback si falta el índice .indexOn)
@@ -226,17 +229,19 @@ export async function sendPushToAll(message: PushMessage): Promise<SendResult> {
   }
 
   // Guardar registro en el historial de push_log
-  try {
-    const logRef = rtdbPush(ref(db, "push_log"));
-    await set(logRef, {
-      title: message.title,
-      body: message.body,
-      sent,
-      failed,
-      at: Date.now(),
-    });
-  } catch (err) {
-    console.error("[Push] Error guardando historial de push:", err);
+  if (!message.skipRtdbWrite) {
+    try {
+      const logRef = rtdbPush(ref(db, "push_log"));
+      await set(logRef, {
+        title: message.title,
+        body: message.body,
+        sent,
+        failed,
+        at: Date.now(),
+      });
+    } catch (err) {
+      console.error("[Push] Error guardando historial de push:", err);
+    }
   }
 
   return { sent, failed, removed: staleKeys.length };

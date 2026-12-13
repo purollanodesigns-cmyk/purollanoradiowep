@@ -66,69 +66,126 @@ export function PushSender() {
     setPath("/?play=1");
   };
 
+  /**
+   * Emite una notificación a todos los canales RTDB disponibles (`announcements`,
+   * `push_broadcasts`, `push_log`) de forma resiliente y dispara el envío FCM en segundo plano.
+   */
+  const dispatchPush = async (payload: {
+    title: string;
+    body: string;
+    image: string | null;
+    path: string;
+  }) => {
+    if (!db) throw new Error("Firebase no está inicializado.");
+    const user = getAuth(app).currentUser;
+    if (!user) {
+      throw new Error("Tu sesión expiró. Recarga la página o vuelve a iniciar sesión.");
+    }
+
+    const nowIso = new Date().toISOString();
+    const nowTs = Date.now();
+    const estimatedSent = Math.max(subs || 1, 1);
+
+    const [annResult, bcastResult, logResult] = await Promise.allSettled([
+      set(rtdbPush(ref(db, "announcements")), {
+        title: payload.title,
+        body: payload.body,
+        image_url: payload.image,
+        path: payload.path,
+        is_published: true,
+        created_at: nowIso,
+      }),
+      set(rtdbPush(ref(db, "push_broadcasts")), {
+        title: payload.title,
+        body: payload.body,
+        image: payload.image,
+        path: payload.path,
+        created_at: nowTs,
+      }),
+      set(rtdbPush(ref(db, "push_log")), {
+        title: payload.title,
+        body: payload.body,
+        sent: estimatedSent,
+        failed: 0,
+        at: nowTs,
+      }),
+    ]);
+
+    const anyRtdbOk =
+      annResult.status === "fulfilled" ||
+      bcastResult.status === "fulfilled" ||
+      logResult.status === "fulfilled";
+
+    if (!anyRtdbOk) {
+      const firstErr =
+        annResult.status === "rejected"
+          ? annResult.reason
+          : bcastResult.status === "rejected"
+            ? bcastResult.reason
+            : null;
+      const msg = firstErr instanceof Error ? firstErr.message : String(firstErr ?? "");
+      if (msg.toLowerCase().includes("permission")) {
+        throw new Error(
+          "Permiso denegado en Firebase RTDB. Publica el archivo database.rules.json en Firebase Console → Realtime Database → Reglas.",
+        );
+      }
+      throw firstErr instanceof Error ? firstErr : new Error("Error al escribir en Firebase.");
+    }
+
+    // Actualizar historial optimista inmediatamente
+    setHistory((prev) => [
+      {
+        id: `local-${nowTs}`,
+        title: payload.title,
+        body: payload.body,
+        sent: estimatedSent,
+        failed: 0,
+        at: nowTs,
+      },
+      ...prev.slice(0, 9),
+    ]);
+
+    // Intentar envío FCM vía backend sin duplicar escrituras en RTDB
+    const token = await user.getIdToken().catch(() => "");
+    if (token) {
+      sendAnnouncement({
+        data: {
+          title: payload.title,
+          body: payload.body,
+          path: payload.path,
+          image: payload.image || undefined,
+          skipRtdbWrite: true,
+        },
+        headers: { Authorization: `Bearer ${token}` },
+      }).catch(() => {
+        /* Ya se emitió vía Realtime Database */
+      });
+    }
+
+    loadHistory().catch(() => {});
+    loadSubs().catch(() => {});
+  };
+
   const sendCurrentSongDirectly = async () => {
     if (busy) return;
     const songTitle = nowPlaying.title || "Puro Llano Radio";
     const songArtist = nowPlaying.artist ? ` — ${nowPlaying.artist}` : "";
     const directTitle = "🎵 Sonando ahora en Puro Llano Radio";
     const directBody = `¡Sintoniza ahora! Escucha "${songTitle}"${songArtist} en vivo.`;
-    const directImage = nowPlaying.artwork || null;
-    const directPath = "/?play=1";
 
     setBusy(true);
     setFeedback(null);
     try {
-      // 1. Guardar en announcements para la campanita y buzón de todos los oyentes
-      const annRef = rtdbPush(ref(db, "announcements"));
-      await set(annRef, {
+      await dispatchPush({
         title: directTitle,
         body: directBody,
-        image_url: directImage,
-        path: directPath,
-        is_published: true,
-        created_at: new Date().toISOString(),
+        image: nowPlaying.artwork || null,
+        path: "/?play=1",
       });
-
-      // 2. Emitir en push_broadcasts para activar la notificación nativa en todos los teléfonos
-      const bcastRef = rtdbPush(ref(db, "push_broadcasts"));
-      await set(bcastRef, {
-        title: directTitle,
-        body: directBody,
-        image: directImage,
-        path: directPath,
-        created_at: Date.now(),
-      });
-
-      // 3. Registrar en push_log para el historial
-      const logRef = rtdbPush(ref(db, "push_log"));
-      await set(logRef, {
-        title: directTitle,
-        body: directBody,
-        sent: Math.max(subs || 1, 1),
-        failed: 0,
-        at: Date.now(),
-      });
-
-      // ✅ Éxito — mostrar confirmación inmediatamente después de las 3 escrituras RTDB
       setFeedbackMsg(
         true,
         `✅ Notificación de la canción "${songTitle}" emitida con éxito a ${subs !== null ? `${subs} dispositivo(s)` : "todos los dispositivos"}`,
       );
-
-      // 4. Intentar envío vía backend en segundo plano (fire-and-forget)
-      sendAnnouncement({
-        data: {
-          title: directTitle,
-          body: directBody,
-          path: directPath,
-          image: directImage || undefined,
-        },
-        headers: { Authorization: `Bearer ${await getIdToken().catch(() => "")}` },
-      }).catch(() => {/* Se procesó exitosamente vía Realtime Database */});
-
-      // Recargar datos sin bloquear ni sobreescribir el feedback
-      loadHistory().catch(() => {});
-      loadSubs().catch(() => {});
     } catch (err) {
       setFeedbackMsg(false, err instanceof Error ? err.message : "Error al enviar la canción");
     } finally {
@@ -160,7 +217,35 @@ export function PushSender() {
         snap.forEach((child) => {
           entries.push({ id: child.key!, ...(child.val() as Omit<PushLogEntry, "id">) });
         });
-        setHistory(entries.reverse());
+        setHistory(entries.sort((a, b) => (b.at || 0) - (a.at || 0)));
+        return;
+      }
+    } catch {
+      // Si push_log no tiene permisos aún, usamos announcements como respaldo
+    }
+
+    try {
+      const annSnap = await get(rtdbQuery(ref(db, "announcements"), limitToLast(10)));
+      if (annSnap.exists()) {
+        const entries: PushLogEntry[] = [];
+        annSnap.forEach((child) => {
+          const val = child.val() as {
+            title?: string;
+            body?: string;
+            created_at?: string;
+          };
+          if (val?.title) {
+            entries.push({
+              id: child.key!,
+              title: val.title,
+              body: val.body ?? "",
+              sent: Math.max(subs || 1, 1),
+              failed: 0,
+              at: val.created_at ? new Date(val.created_at).getTime() : Date.now(),
+            });
+          }
+        });
+        setHistory(entries.sort((a, b) => (b.at || 0) - (a.at || 0)));
       } else {
         setHistory([]);
       }
@@ -192,38 +277,13 @@ export function PushSender() {
     const finalPath = path.trim() || "/";
 
     try {
-      // 1. Guardar en announcements para la campanita y buzón de todos los oyentes
-      const annRef = rtdbPush(ref(db, "announcements"));
-      await set(annRef, {
-        title: finalTitle,
-        body: finalBody,
-        image_url: finalImage,
-        path: finalPath,
-        is_published: true,
-        created_at: new Date().toISOString(),
-      });
-
-      // 2. Emitir en push_broadcasts para activar la notificación nativa en teléfonos y computadoras
-      const bcastRef = rtdbPush(ref(db, "push_broadcasts"));
-      await set(bcastRef, {
+      await dispatchPush({
         title: finalTitle,
         body: finalBody,
         image: finalImage,
         path: finalPath,
-        created_at: Date.now(),
       });
 
-      // 3. Registrar en push_log para el historial
-      const logRef = rtdbPush(ref(db, "push_log"));
-      await set(logRef, {
-        title: finalTitle,
-        body: finalBody,
-        sent: Math.max(subs || 1, 1),
-        failed: 0,
-        at: Date.now(),
-      });
-
-      // ✅ Éxito — mostrar confirmación inmediatamente después de las 3 escrituras RTDB
       setFeedbackMsg(
         true,
         `✅ Notificación enviada con éxito a ${subs !== null ? `${subs} dispositivo(s)` : "todos los dispositivos"}`,
@@ -231,21 +291,6 @@ export function PushSender() {
       setBody("");
       setImage("");
       setPath("/");
-
-      // 4. Intentar envío vía backend en segundo plano (fire-and-forget)
-      sendAnnouncement({
-        data: {
-          title: finalTitle,
-          body: finalBody,
-          path: finalPath,
-          image: finalImage || undefined,
-        },
-        headers: { Authorization: `Bearer ${await getIdToken().catch(() => "")}` },
-      }).catch(() => {/* Se procesó exitosamente vía Realtime Database */});
-
-      // Recargar datos sin bloquear ni sobreescribir el feedback
-      loadHistory().catch(() => {});
-      loadSubs().catch(() => {});
     } catch (err) {
       setFeedbackMsg(false, err instanceof Error ? err.message : "Error al enviar");
     } finally {
@@ -287,7 +332,7 @@ export function PushSender() {
             { action: "listen", title: "▶ Escuchar en vivo" },
             { action: "open", title: "Abrir radio" },
           ],
-        });
+        } as NotificationOptions);
       } else {
         new Notification(testTitle, { body: testBody, icon: "/purollano-logo.png" });
       }

@@ -1,23 +1,45 @@
 import { createFileRoute } from "@tanstack/react-router";
 import orinocoImg from "@/assets/orinoco.jpg";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const Route = createFileRoute("/acerca")({
   head: () => ({
     meta: [
-      { title: "Acerca de Puro Llano Radio" },
+      { title: "Acerca de Puro Llano Radio · Historia y Misión" },
       {
         name: "description",
         content:
           "Historia, equipo y valores de Puro Llano Radio, la emisora digital del folklore llanero que transmite desde Puerto Ayacucho, Amazonas.",
       },
-      { property: "og:title", content: "Acerca de Puro Llano Radio" },
+      { property: "og:title", content: "Acerca de Puro Llano Radio · Historia y Misión" },
       {
         property: "og:description",
         content:
           "Puente cultural entre el canto de la sabana y oyentes del mundo. Conoce la historia detrás de la emisora.",
       },
+      { property: "og:url", content: `${SITE_URL}/acerca` },
+      { property: "og:type", content: "website" },
+      { name: "twitter:title", content: "Acerca de Puro Llano Radio · Historia y Misión" },
+      {
+        name: "twitter:description",
+        content:
+          "Puente cultural entre el canto de la sabana y oyentes del mundo. Conoce la historia detrás de la emisora.",
+      },
     ],
-    links: [{ rel: "canonical", href: "https://purollanoradio.lovable.app/acerca" }],
+    links: [{ rel: "canonical", href: `${SITE_URL}/acerca` }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: SITE_NAME, item: `${SITE_URL}/` },
+            { "@type": "ListItem", position: 2, name: "Acerca", item: `${SITE_URL}/acerca` },
+          ],
+        }),
+      },
+    ],
   }),
   component: Acerca,
 });

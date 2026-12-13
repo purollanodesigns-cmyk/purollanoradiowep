@@ -17,6 +17,12 @@ import { Footer } from "@/components/Footer";
 import { InteractiveBackground } from "@/components/InteractiveBackground";
 import { NotificationsButton } from "@/components/NotificationsButton";
 import { CommentsFloatingButton } from "@/components/CommentsFloatingButton";
+import {
+  DEFAULT_DESCRIPTION,
+  DEFAULT_OG_IMAGE,
+  DEFAULT_TITLE,
+  SITE_NAME,
+} from "@/lib/site";
 
 
 function NotFoundComponent() {
@@ -82,27 +88,33 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "theme-color", content: "#0F0E0E" },
       { name: "google-site-verification", content: "qaka4PHaGk0keux9Voe8Vxhm-WNnkk3A64Vkm_1FZsw" },
-      { title: "Puro Llano Radio · Emisora online del folklore llanero" },
-
       {
-        name: "description",
-        content:
-          "Emisora digital del folklore llanero transmitiendo en HD desde Puerto Ayacucho, Venezuela. Arpa, cuatro y maracas 24/7, con leyendas y nuevos talentos del llano colombo-venezolano.",
+        name: "robots",
+        content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
       },
-      { name: "author", content: "Puro Llano Radio" },
-      { property: "og:title", content: "Puro Llano Radio · Emisora online del folklore llanero" },
+      { title: DEFAULT_TITLE },
+      { name: "description", content: DEFAULT_DESCRIPTION },
       {
-        property: "og:description",
+        name: "keywords",
         content:
-          "Emisora digital del folklore llanero transmitiendo en HD desde Puerto Ayacucho, Venezuela. Arpa, cuatro y maracas 24/7, con leyendas y nuevos talentos del llano colombo-venezolano.",
+          "puro llano radio, radio llanera online, música llanera, emisora llanera, folklore llanero, joropo en vivo, arpa cuatro y maracas, música venezolana, llano colombo-venezolano, radio puerto ayacucho, emisora online venezuela",
       },
+      { name: "author", content: SITE_NAME },
+      { property: "og:site_name", content: SITE_NAME },
+      { property: "og:locale", content: "es_VE" },
+      { property: "og:locale:alternate", content: "es_CO" },
+      { property: "og:title", content: DEFAULT_TITLE },
+      { property: "og:description", content: DEFAULT_DESCRIPTION },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: DEFAULT_OG_IMAGE },
+      { property: "og:image:type", content: "image/jpeg" },
+      { property: "og:image:alt", content: "Puro Llano Radio · Emisora online del folklore llanero" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Puro Llano Radio · Emisora online del folklore llanero" },
-      { name: "twitter:description", content: "Emisora digital del folklore llanero transmitiendo en HD desde Puerto Ayacucho, Venezuela. Arpa, cuatro y maracas 24/7, con leyendas y nuevos talentos del llano colombo-venezolano." },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/mtAHqClukCbKqKmttsjlfAZvVJH2/social-images/social-1784133818756-HERO-PORTADA.webp" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/mtAHqClukCbKqKmttsjlfAZvVJH2/social-images/social-1784133818756-HERO-PORTADA.webp" },
+      { name: "twitter:title", content: DEFAULT_TITLE },
+      { name: "twitter:description", content: DEFAULT_DESCRIPTION },
+      { name: "twitter:image", content: DEFAULT_OG_IMAGE },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

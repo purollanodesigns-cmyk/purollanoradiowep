@@ -10,29 +10,27 @@ import { useNowPlaying } from "@/hooks/use-now-playing";
 import { AppPromo } from "@/components/AppPromo";
 import { Comments } from "@/components/Comments";
 import { RecommendedVideos } from "@/components/RecommendedVideos";
+import {
+  DEFAULT_DESCRIPTION,
+  DEFAULT_TITLE,
+  SITE_NAME,
+  SITE_URL,
+} from "@/lib/site";
 
 const heroImg = heroAsset.url;
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Puro Llano Radio · Emisora online del folklore llanero" },
-      {
-        name: "description",
-        content:
-          "Emisora digital del folklore llanero transmitiendo en HD desde Puerto Ayacucho, Venezuela. Arpa, cuatro y maracas 24/7, con leyendas y nuevos talentos del llano colombo-venezolano.",
-      },
-      { property: "og:title", content: "Puro Llano Radio · Emisora online del folklore llanero" },
-      {
-        property: "og:description",
-        content:
-          "Emisora digital del folklore llanero transmitiendo en HD desde Puerto Ayacucho, Venezuela. Arpa, cuatro y maracas 24/7, con leyendas y nuevos talentos del llano colombo-venezolano.",
-      },
-      { property: "og:url", content: "/" },
+      { title: DEFAULT_TITLE },
+      { name: "description", content: DEFAULT_DESCRIPTION },
+      { property: "og:title", content: DEFAULT_TITLE },
+      { property: "og:description", content: DEFAULT_DESCRIPTION },
+      { property: "og:url", content: `${SITE_URL}/` },
       { property: "og:type", content: "website" },
     ],
     links: [
-      { rel: "canonical", href: "https://purollanoradio.lovable.app/" },
+      { rel: "canonical", href: `${SITE_URL}/` },
       { rel: "preload", as: "image", href: heroImg, fetchpriority: "high" },
     ],
     scripts: [
@@ -40,26 +38,46 @@ export const Route = createFileRoute("/")({
         type: "application/ld+json",
         children: JSON.stringify({
           "@context": "https://schema.org",
-          "@type": "RadioStation",
-          name: "Puro Llano Radio",
-          url: "https://purollanoradio.lovable.app/",
-          slogan: "Emisora online del folklore llanero",
-          description:
-            "Emisora online del folklore llanero transmitiendo en HD desde Puerto Ayacucho, Venezuela, 24/7.",
-          email: "purollanoradio@gmail.com",
-          telephone: "+584164242274",
-          address: {
-            "@type": "PostalAddress",
-            addressLocality: "Puerto Ayacucho",
-            addressRegion: "Amazonas",
-            addressCountry: "VE",
-          },
-          sameAs: [
-            "https://www.facebook.com/purollanoradio",
-            "https://www.instagram.com/purollanoradio",
-            "https://www.youtube.com/@purollanoradio",
-            "https://x.com/purollanoradio",
-            "https://www.tiktok.com/@purollanoradio.com",
+          "@graph": [
+            {
+              "@type": "RadioStation",
+              "@id": `${SITE_URL}/#radiostation`,
+              name: SITE_NAME,
+              alternateName: "Puro Llano",
+              url: `${SITE_URL}/`,
+              logo: `${SITE_URL}/purollano-logo.png`,
+              image: `${SITE_URL}/hero-portada.jpg`,
+              slogan: "Emisora online del folklore llanero",
+              broadcastDisplayName: SITE_NAME,
+              inLanguage: "es",
+              genre: ["Música Llanera", "Joropo", "Folklore Llanero"],
+              description:
+                "Emisora online del folklore llanero transmitiendo en HD desde Puerto Ayacucho, Venezuela, 24/7.",
+              email: "purollanoradio@gmail.com",
+              telephone: "+584164242274",
+              address: {
+                "@type": "PostalAddress",
+                addressLocality: "Puerto Ayacucho",
+                addressRegion: "Amazonas",
+                addressCountry: "VE",
+              },
+              sameAs: [
+                "https://www.facebook.com/purollanoradio",
+                "https://www.instagram.com/purollanoradio",
+                "https://www.youtube.com/@purollanoradio",
+                "https://x.com/purollanoradio",
+                "https://www.tiktok.com/@purollanoradio.com",
+              ],
+            },
+            {
+              "@type": "WebSite",
+              "@id": `${SITE_URL}/#website`,
+              url: `${SITE_URL}/`,
+              name: SITE_NAME,
+              description: DEFAULT_DESCRIPTION,
+              inLanguage: "es",
+              publisher: { "@id": `${SITE_URL}/#radiostation` },
+            },
           ],
         }),
       },
@@ -87,7 +105,7 @@ function Index() {
         <div className="relative mx-auto flex w-full max-w-7xl flex-col items-center px-6 py-24 text-center text-[var(--crema)]">
           <img
             src={logo.url}
-            alt=""
+            alt="Logo de Puro Llano Radio"
             className="mb-6 h-24 w-24 animate-[pll-hero-logo_1.2s_cubic-bezier(0.22,1,0.36,1)_both] drop-shadow-[0_4px_20px_rgba(0,0,0,0.5)] sm:h-28 sm:w-28"
           />
 
@@ -159,6 +177,9 @@ function Index() {
           </div>
         </div>
       </section>
+
+      {/* VIDEOS RECOMENDADOS */}
+      <RecommendedVideos />
 
       {/* MANIFIESTO */}
       <section className="relative py-24 sm:py-32">
@@ -336,10 +357,6 @@ function Index() {
           </Reveal>
         </div>
       </section>
-
-      {/* VIDEOS RECOMENDADOS */}
-      <RecommendedVideos />
-
 
       {/* APP DOWNLOAD */}
       <AppPromo />

@@ -3,23 +3,44 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
 import { Music4, Search, Star, Sparkles, BookOpen, Radio, Users, ChevronRight, X, Heart, Landmark, Award } from "lucide-react";
 import arpaImg from "@/assets/arpa-llanera.jpg";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const Route = createFileRoute("/artistas")({
   head: () => ({
     meta: [
-      { title: "Artistas · Puro Llano Radio" },
+      { title: "Artistas del Folklore Llanero · Puro Llano Radio" },
       {
         name: "description",
         content:
           "Descubre a los baluartes de la música llanera: leyendas consagradas, voces en consolidación y la generación de relevo del folklore colombo-venezolano.",
       },
-      { property: "og:title", content: "Artistas · Puro Llano Radio" },
+      { property: "og:title", content: "Artistas del Folklore Llanero · Puro Llano Radio" },
       {
         property: "og:description",
         content: "Biografías y trayectoria de las leyendas del llano y nuevos talentos criollos.",
       },
+      { property: "og:url", content: `${SITE_URL}/artistas` },
+      { property: "og:type", content: "website" },
+      { name: "twitter:title", content: "Artistas del Folklore Llanero · Puro Llano Radio" },
+      {
+        name: "twitter:description",
+        content: "Biografías y trayectoria de las leyendas del llano y nuevos talentos criollos.",
+      },
     ],
-    links: [{ rel: "canonical", href: "https://purollanoradio.lovable.app/artistas" }],
+    links: [{ rel: "canonical", href: `${SITE_URL}/artistas` }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: SITE_NAME, item: `${SITE_URL}/` },
+            { "@type": "ListItem", position: 2, name: "Artistas", item: `${SITE_URL}/artistas` },
+          ],
+        }),
+      },
+    ],
   }),
   component: Artistas,
 });

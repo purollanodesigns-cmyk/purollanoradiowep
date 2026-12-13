@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const Route = createFileRoute("/politica-privacidad")({
   head: () => ({
@@ -14,8 +15,33 @@ export const Route = createFileRoute("/politica-privacidad")({
         property: "og:description",
         content: "Marco normativo de manejo de datos y privacidad de los oyentes.",
       },
+      { property: "og:url", content: `${SITE_URL}/politica-privacidad` },
+      { property: "og:type", content: "website" },
+      { name: "twitter:title", content: "Política de privacidad · Puro Llano Radio" },
+      {
+        name: "twitter:description",
+        content: "Marco normativo de manejo de datos y privacidad de los oyentes.",
+      },
     ],
-    links: [{ rel: "canonical", href: "https://purollanoradio.lovable.app/politica-privacidad" }],
+    links: [{ rel: "canonical", href: `${SITE_URL}/politica-privacidad` }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: SITE_NAME, item: `${SITE_URL}/` },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: "Política de privacidad",
+              item: `${SITE_URL}/politica-privacidad`,
+            },
+          ],
+        }),
+      },
+    ],
   }),
   component: Privacy,
 });

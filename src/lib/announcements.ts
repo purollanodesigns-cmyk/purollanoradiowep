@@ -87,7 +87,7 @@ function showNativePushNotification(
             { action: "listen", title: "▶ Escuchar en vivo" },
             { action: "open", title: "Abrir radio" },
           ],
-        });
+        } as NotificationOptions);
       })
       .catch(() => {
         try {

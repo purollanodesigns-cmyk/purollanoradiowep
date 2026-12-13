@@ -90,6 +90,7 @@ const sendSchema = z.object({
   body: z.string().min(2).max(500),
   path: z.string().max(200).optional(),
   image: z.string().max(1200).optional(),
+  skipRtdbWrite: z.boolean().optional(),
 });
 
 function parseInput(input: unknown) {
@@ -113,6 +114,7 @@ export const sendAnnouncement = createServerFn({ method: "POST" })
       body: data.body,
       path: data.path && data.path.startsWith("/") ? data.path : "/",
       image: data.image && data.image.startsWith("http") ? data.image : undefined,
+      skipRtdbWrite: data.skipRtdbWrite,
     });
   });
 
