@@ -123,9 +123,9 @@ export function SiteMenu() {
           className={`absolute inset-0 bg-[var(--carbon)]/70 backdrop-blur-sm transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`}
         />
         <aside
-          className={`absolute right-0 top-0 flex h-full w-full max-w-md flex-col overflow-y-auto bg-[var(--crema)] shadow-2xl transition-transform duration-300 ${open ? "translate-x-0" : "translate-x-full"}`}
+          className={`absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-[var(--crema)] shadow-2xl transition-transform duration-300 ${open ? "translate-x-0" : "translate-x-full"}`}
         >
-          <div className="flex items-center justify-between border-b border-[var(--sabana)]/10 p-5">
+          <div className="flex shrink-0 items-center justify-between border-b border-[var(--sabana)]/10 p-5">
             <div className="flex items-center gap-2">
               <img src={LOGO} alt="" className="h-9 w-9 object-contain" />
               <span className="font-display text-lg text-[var(--sabana)]">Puro Llano Radio</span>
@@ -139,79 +139,77 @@ export function SiteMenu() {
             </button>
           </div>
 
-          <nav className="p-5">
-            <ul className="space-y-1">
-              {NAV.map((item) => (
-                <li key={item.to}>
-                  <Link
-                    to={item.to}
-                    onClick={() => setOpen(false)}
-                    className="block rounded-lg px-4 py-3 font-display text-2xl uppercase tracking-wide text-[var(--carbon)] transition hover:bg-[var(--oro)] hover:pl-6"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+          <div className="flex-1 space-y-5 overflow-y-auto p-5">
+            <nav>
+              <ul className="space-y-1">
+                {NAV.map((item) => (
+                  <li key={item.to}>
+                    <Link
+                      to={item.to}
+                      onClick={() => setOpen(false)}
+                      className="block rounded-lg px-4 py-3 font-display text-2xl uppercase tracking-wide text-[var(--carbon)] transition hover:bg-[var(--oro)] hover:pl-6"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
 
-            {/* PWA Install option — only shown when installable */}
-            {showInstallOption && (
-              <button
-                id="pwa-install-menu-btn"
-                onClick={() => {
-                  setOpen(false);
-                  setShowInstallDialog(true);
-                }}
-                className="group mt-2 flex w-full items-center gap-3 rounded-lg border border-[var(--oro)]/30 bg-gradient-to-r from-[var(--oro)]/10 to-transparent px-4 py-3.5 text-left font-display text-2xl uppercase tracking-wide text-[var(--carbon)] transition hover:bg-[var(--oro)] hover:pl-6"
+              {/* PWA Install option — only shown when installable */}
+              {showInstallOption && (
+                <button
+                  id="pwa-install-menu-btn"
+                  onClick={() => {
+                    setOpen(false);
+                    setShowInstallDialog(true);
+                  }}
+                  className="group mt-2 flex w-full items-center gap-3 rounded-lg border border-[var(--oro)]/30 bg-gradient-to-r from-[var(--oro)]/10 to-transparent px-4 py-3.5 text-left font-display text-2xl uppercase tracking-wide text-[var(--carbon)] transition hover:bg-[var(--oro)] hover:pl-6"
+                >
+                  <Download className="h-6 w-6 shrink-0 text-[var(--oro)] transition group-hover:text-[var(--carbon)]" />
+                  Instalar App
+                </button>
+              )}
+
+              {/* Notificaciones push */}
+              <PushToggle />
+
+              {/* Panel de anuncios (moderación) */}
+              <Link
+                to="/admin"
+                onClick={() => setOpen(false)}
+                className="mt-3 flex items-center gap-2 rounded-lg border border-[var(--sabana)]/15 px-4 py-2.5 text-xs uppercase tracking-[0.2em] text-[var(--sabana)] transition hover:bg-[var(--oro)]/20"
               >
-                <Download className="h-6 w-6 shrink-0 text-[var(--oro)] transition group-hover:text-[var(--carbon)]" />
-                Instalar App
-              </button>
-            )}
+                <Megaphone className="h-4 w-4 text-[var(--terracota)]" />
+                Panel de anuncios
+              </Link>
+            </nav>
 
-            {/* Notificaciones push */}
-            <PushToggle />
-
-            {/* Panel de anuncios (moderación) */}
-            <Link
-              to="/admin"
-              onClick={() => setOpen(false)}
-              className="mt-3 flex items-center gap-2 rounded-lg border border-[var(--sabana)]/15 px-4 py-2.5 text-xs uppercase tracking-[0.2em] text-[var(--sabana)] transition hover:bg-[var(--oro)]/20"
-            >
-              <Megaphone className="h-4 w-4 text-[var(--terracota)]" />
-              Panel de anuncios
-            </Link>
-          </nav>
-
-
-
-          <div className="mx-5 overflow-hidden rounded-xl border border-[var(--sabana)]/15 bg-gradient-to-br from-white via-white to-[var(--crema)] p-4 shadow-[0_10px_30px_-15px_rgba(114,76,33,0.3)]">
-            <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <div className="font-display text-[10px] uppercase tracking-[0.25em] text-[var(--terracota)]">Visitas al sitio</div>
-                <div className="mt-0.5 font-display text-3xl tabular-nums text-[var(--sabana)]">
-                  {visits !== null ? (
-                    visits.toLocaleString("es-VE")
-                  ) : visitsError ? (
-                    <span className="text-base text-[var(--muted-foreground)]">No disponible</span>
-                  ) : (
-                    <span className="inline-block h-6 w-16 animate-pulse rounded bg-[var(--sabana)]/15" />
-                  )}
+            <div className="rounded-xl border border-[var(--sabana)]/15 bg-gradient-to-br from-white via-white to-[var(--crema)] p-4 shadow-[0_10px_30px_-15px_rgba(114,76,33,0.3)]">
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="font-display text-[10px] uppercase tracking-[0.25em] text-[var(--terracota)]">Visitas al sitio</div>
+                  <div className="mt-0.5 font-display text-3xl tabular-nums text-[var(--sabana)]">
+                    {visits !== null ? (
+                      visits.toLocaleString("es-VE")
+                    ) : visitsError ? (
+                      <span className="text-base text-[var(--muted-foreground)]">No disponible</span>
+                    ) : (
+                      <span className="inline-block h-6 w-16 animate-pulse rounded bg-[var(--sabana)]/15" />
+                    )}
+                  </div>
+                  <p className="mt-1 text-[11px] text-[var(--muted-foreground)]">Contador global · actualizado en tiempo real</p>
                 </div>
-                <p className="mt-1 text-[11px] text-[var(--muted-foreground)]">Contador global · actualizado en tiempo real</p>
-              </div>
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--oro)] text-[var(--carbon)] shadow-inner">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--carbon)] opacity-60" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--carbon)]" />
-                </span>
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--oro)] text-[var(--carbon)] shadow-inner">
+                  <span className="relative flex h-2 w-2">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--carbon)] opacity-60" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--carbon)]" />
+                  </span>
+                </div>
               </div>
             </div>
           </div>
 
-          <div className="flex-1" />
-
-          <div className="border-t border-[var(--sabana)]/10 p-5">
+          <div className="shrink-0 border-t border-[var(--sabana)]/10 bg-[var(--crema)] p-5">
             <div className="mb-3 font-display text-xs uppercase tracking-[0.25em] text-[var(--terracota)]">Síguenos</div>
             <div className="flex gap-3">
               {[
